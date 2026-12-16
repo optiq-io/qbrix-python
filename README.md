@@ -17,24 +17,18 @@
 
 ---
 
-> [!WARNING]
-> **This is a pre-release for qbrix next.** It speaks only to a qbrix server with next switched on (`PROXY_NEXT_ENABLED=true`), and it can break between phases. `pip install qbrix` keeps installing the stable 0.3.x.
-
-<!-- next-target -->
-Built against **qbrix next · phase 1 (Skeleton)**, server [`optiq-io/qbrix@372219e`](https://github.com/optiq-io/qbrix/commit/372219e).
-<!-- /next-target -->
+> [!NOTE]
+> **qbrix-python 0.4 needs a qbrix server at 0.3.0 or later.** Pools, experiments and gates are gone: loops replace them. Upgrading from 0.3? See [Upgrading from 0.3](#upgrading-from-03).
 
 Typed sync and async clients for [qbrix](https://qbrix.io): ask a loop for a decision, and report what happened.
 
 ## Installation
 
 ```bash
-pip install "qbrix[http]==0.4.0-a3"   # HTTP/JSON transport (httpx) x-release-please-version
-pip install "qbrix[grpc]==0.4.0-a3"   # gRPC transport (grpcio) x-release-please-version
-pip install "qbrix[all]==0.4.0-a3"    # both x-release-please-version
+pip install "qbrix[http]"   # HTTP/JSON transport (httpx)
+pip install "qbrix[grpc]"   # gRPC transport (grpcio)
+pip install "qbrix[all]"    # both
 ```
-
-Pin the exact version rather than passing `--pre`: `--pre` allows pre-releases of every dependency too, not only qbrix.
 
 ## Quick Start
 
@@ -142,7 +136,7 @@ service in the same cluster.
 
 ## Transports
 
-The same `Qbrix` client, resources, and Pydantic models work over either wire format — only the transport differs:
+The same `Qbrix` client and Pydantic models work over either wire format — only the transport differs:
 
 ```python
 from qbrix import Qbrix
@@ -158,7 +152,7 @@ When `transport` is omitted it's resolved in this order: the `transport=` kwarg 
 
 gRPC needs a directly-reachable proxy gRPC endpoint. An install served over HTTPS behind a gateway or CDN usually does **not** expose gRPC — use `transport="http"` for it. Reach for gRPC against a local proxy (`grpc://localhost:50050`) or a service deployed alongside the proxy.
 
-The gRPC transport covers `select`, `outcome`, and the pool, experiment, gate and policy operations. `track`, `track_many` and the `runtime` resource are HTTP-only (the proxy doesn't expose them over gRPC) — calling them on a gRPC client raises `NotImplementedError`. Install `qbrix[all]` and use `transport="http"` if you need it.
+The gRPC transport covers `select` and `outcome`. `track`, `track_many` and the `runtime` resource are HTTP-only (the proxy doesn't expose them over gRPC) — calling them on a gRPC client raises `NotImplementedError`. Install `qbrix[all]` and use `transport="http"` if you need it.
 
 ## Configuration
 
@@ -196,9 +190,14 @@ except BadRequestError as e:
     print(e.detail)  # "a conversion is 0 or 1, got 2"
 ```
 
-## Today's API
+## Upgrading from 0.3
 
-The pool, experiment, gate and policy resources still talk to today's API until it is retired; the migration guide arrives with the release. `client.agent` is gone from this pre-release: use `select`, `outcome` and `track`.
+0.4 speaks to loops, on a qbrix server at 0.3.0 or later. Pools, experiments, gates and policies are gone from qbrix, and from the SDK with them:
+
+- `client.pool`, `client.experiment`, `client.gate`, `client.policy` and the module-level `qbrix.pool`, `qbrix.experiment`, `qbrix.gate` and `qbrix.policy` are removed, with their models (`Pool`, `Experiment`, `GateConfig`, `Policy`, …). Create and change loops in the console or through your install's MCP server.
+- `client.agent.select` and `client.agent.feedback` are removed: use `select(loop, context)`, then `track` or `outcome`.
+- `client.runtime.stream_size()` is removed; the health checks stay.
+- The `qbrix-mcp` command and the `qbrix[mcp]` extra are removed. Remove `qbrix-mcp` from your MCP clients and connect them to your install's own MCP server at `https://<your install>/mcp` instead: see [MCP server](https://qbrix.io/docs/mcp-server).
 
 ## License
 
