@@ -26,10 +26,10 @@ uv run pytest
 uv run pytest --cov=qbrix
 
 # Single test file
-uv run pytest tests/test_resource_pool.py
+uv run pytest tests/test_resource_decision.py
 
 # Single test by name
-uv run pytest tests/test_resource_pool.py -k "test_create_pool"
+uv run pytest tests/test_resource_decision.py -k "test_select"
 ```
 
 ### Formatting

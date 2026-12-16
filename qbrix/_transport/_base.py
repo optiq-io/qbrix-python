@@ -7,7 +7,7 @@ Two implementations exist: ``HTTPTransport`` (httpx, default) and ``GRPCTranspor
 know which transport is in use.
 
 Why HTTP-shaped? Resources predate gRPC; they already call ``self._client.post``
-with paths like ``/api/v1/pools``. Keeping that surface on the Transport means
+with paths like ``/api/v1/select``. Keeping that surface on the Transport means
 no resource refactor is needed when we add a second wire format.
 """
 

@@ -1,22 +1,23 @@
 from __future__ import annotations
 
 import os
+from datetime import datetime
 from functools import cached_property
 from typing import Any
+from typing import Iterable
 from typing import Literal
 from typing import TYPE_CHECKING
 
 from qbrix._config import QbrixConfig
-from qbrix.resource.agent import AgentResource
-from qbrix.resource.agent import AsyncAgentResource
-from qbrix.resource.experiment import AsyncExperimentResource
-from qbrix.resource.experiment import ExperimentResource
-from qbrix.resource.gate import AsyncGateResource
-from qbrix.resource.gate import GateResource
-from qbrix.resource.policy import AsyncPolicyResource
-from qbrix.resource.policy import PolicyResource
-from qbrix.resource.pool import AsyncPoolResource
-from qbrix.resource.pool import PoolResource
+from qbrix.model.common import Context
+from qbrix.model.decision import Decision
+from qbrix.model.decision import Outcome
+from qbrix.model.decision import Settings
+from qbrix.model.decision import TrackEvent
+from qbrix.model.decision import Tracked
+from qbrix.model.decision import TrackResult
+from qbrix.resource.decision import AsyncDecisionResource
+from qbrix.resource.decision import DecisionResource
 from qbrix.resource.runtime import AsyncRuntimeResource
 from qbrix.resource.runtime import RuntimeResource
 
@@ -107,10 +108,10 @@ class Qbrix:
     Usage::
 
         with Qbrix(api_key="optiq_xxx") as client:
-            result = client.agent.select("exp-id", context={"id": "user-1"})
-            client.agent.feedback(result.request_id, reward=1.0)
+            decision = client.select("checkout-headline", context={"unit": "user-1"})
+            client.outcome(decision.request_id, 1)
 
-    Transport selection (HTTP default; gRPC support landing in Phase 4):
+    Transport selection (HTTP default):
 
     - ``Qbrix(transport="http")`` or ``Qbrix(transport="grpc")``
     - ``QBRIX_TRANSPORT`` env var
@@ -172,24 +173,69 @@ class Qbrix:
         self.close()
 
     @cached_property
-    def pool(self) -> PoolResource:
-        return PoolResource(self)
+    def _decision(self) -> DecisionResource:
+        return DecisionResource(self)
 
-    @cached_property
-    def experiment(self) -> ExperimentResource:
-        return ExperimentResource(self)
+    def select(
+        self,
+        loop: str,
+        context: Context | dict[str, Any],
+        settings: Settings | dict[str, Any] | None = None,
+    ) -> Decision:
+        """ask a loop for a decision; never raises when qbrix can't be reached."""
+        return self._decision.select(loop, context, settings)
 
-    @cached_property
-    def gate(self) -> GateResource:
-        return GateResource(self)
+    def outcome(
+        self,
+        request_id: str | None,
+        value: int | float,
+        *,
+        id: str | None = None,
+        at: datetime | None = None,
+        timeout: float | None = None,
+        max_retries: int | None = None,
+    ) -> Outcome | None:
+        """report what happened after one decision; a None request_id sends nothing."""
+        return self._decision.outcome(
+            request_id, value, id=id, at=at, timeout=timeout, max_retries=max_retries
+        )
 
-    @cached_property
-    def agent(self) -> AgentResource:
-        return AgentResource(self)
+    def track(
+        self,
+        metric: str,
+        value: int | float,
+        *,
+        decisions: str | None = None,
+        unit: str | None = None,
+        id: str | None = None,
+        at: datetime | None = None,
+        timeout: float | None = None,
+        max_retries: int | None = None,
+    ) -> Tracked | None:
+        """an event for a metric, crediting the decisions it carries or matched
+        by its unit; with neither, sends nothing and returns None."""
+        return self._decision.track(
+            metric,
+            value,
+            decisions=decisions,
+            unit=unit,
+            id=id,
+            at=at,
+            timeout=timeout,
+            max_retries=max_retries,
+        )
 
-    @cached_property
-    def policy(self) -> PolicyResource:
-        return PolicyResource(self)
+    def track_many(
+        self,
+        events: Iterable[TrackEvent | dict[str, Any]],
+        *,
+        timeout: float | None = None,
+        max_retries: int | None = None,
+    ) -> list[TrackResult | None]:
+        """events in batches of up to 500, one result per event, in order."""
+        return self._decision.track_many(
+            events, timeout=timeout, max_retries=max_retries
+        )
 
     @cached_property
     def runtime(self) -> RuntimeResource:
@@ -202,8 +248,8 @@ class AsyncQbrix:
     Usage::
 
         async with AsyncQbrix(api_key="optiq_xxx") as client:
-            result = await client.agent.select("exp-id", context={"id": "user-1"})
-            await client.agent.feedback(result.request_id, reward=1.0)
+            decision = await client.select("checkout-headline", context={"unit": "user-1"})
+            await client.outcome(decision.request_id, 1)
     """
 
     _transport: AsyncTransport
@@ -260,24 +306,69 @@ class AsyncQbrix:
         await self.close()
 
     @cached_property
-    def pool(self) -> AsyncPoolResource:
-        return AsyncPoolResource(self)
+    def _decision(self) -> AsyncDecisionResource:
+        return AsyncDecisionResource(self)
 
-    @cached_property
-    def experiment(self) -> AsyncExperimentResource:
-        return AsyncExperimentResource(self)
+    async def select(
+        self,
+        loop: str,
+        context: Context | dict[str, Any],
+        settings: Settings | dict[str, Any] | None = None,
+    ) -> Decision:
+        """ask a loop for a decision; never raises when qbrix can't be reached."""
+        return await self._decision.select(loop, context, settings)
 
-    @cached_property
-    def gate(self) -> AsyncGateResource:
-        return AsyncGateResource(self)
+    async def outcome(
+        self,
+        request_id: str | None,
+        value: int | float,
+        *,
+        id: str | None = None,
+        at: datetime | None = None,
+        timeout: float | None = None,
+        max_retries: int | None = None,
+    ) -> Outcome | None:
+        """report what happened after one decision; a None request_id sends nothing."""
+        return await self._decision.outcome(
+            request_id, value, id=id, at=at, timeout=timeout, max_retries=max_retries
+        )
 
-    @cached_property
-    def agent(self) -> AsyncAgentResource:
-        return AsyncAgentResource(self)
+    async def track(
+        self,
+        metric: str,
+        value: int | float,
+        *,
+        decisions: str | None = None,
+        unit: str | None = None,
+        id: str | None = None,
+        at: datetime | None = None,
+        timeout: float | None = None,
+        max_retries: int | None = None,
+    ) -> Tracked | None:
+        """an event for a metric, crediting the decisions it carries or matched
+        by its unit; with neither, sends nothing and returns None."""
+        return await self._decision.track(
+            metric,
+            value,
+            decisions=decisions,
+            unit=unit,
+            id=id,
+            at=at,
+            timeout=timeout,
+            max_retries=max_retries,
+        )
 
-    @cached_property
-    def policy(self) -> AsyncPolicyResource:
-        return AsyncPolicyResource(self)
+    async def track_many(
+        self,
+        events: Iterable[TrackEvent | dict[str, Any]],
+        *,
+        timeout: float | None = None,
+        max_retries: int | None = None,
+    ) -> list[TrackResult | None]:
+        """events in batches of up to 500, one result per event, in order."""
+        return await self._decision.track_many(
+            events, timeout=timeout, max_retries=max_retries
+        )
 
     @cached_property
     def runtime(self) -> AsyncRuntimeResource:

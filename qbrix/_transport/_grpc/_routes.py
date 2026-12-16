@@ -1,13 +1,11 @@
 """Route table mapping (HTTP method, path) → gRPC handler name.
 
-The SDK's resources call ``self._client.post("/api/v1/pools", ...)`` and the
-GRPC transport translates that to the matching ``ProxyService`` RPC. Routes
-mirror the 1:1 mapping between HTTP routes in
-``../qbrix/svc/proxy/src/proxysvc/transport/http/router/`` and RPCs in
-``../qbrix/proto/proxy.proto``.
+The SDK's resources call ``self._client.post("/api/v1/select", ...)`` and the
+gRPC transport translates that to the matching ``LoopService`` RPC in
+``../qbrix/proto/loop.proto``.
 
 Paths outside this table raise ``NotImplementedError`` — they are HTTP-only
-because ``proxy.proto`` doesn't expose them. See ``_HTTP_ONLY`` for the ones
+because ``loop.proto`` doesn't expose them. See ``_HTTP_ONLY`` for the ones
 that get a named, actionable message.
 """
 
@@ -30,51 +28,21 @@ def _r(method: str, regex: str, handler: str) -> Route:
 
 # Order is irrelevant — patterns are mutually exclusive by anchoring (^…$).
 ROUTES: tuple[Route, ...] = (
-    # pools
-    _r("POST", r"^/api/v1/pools$", "create_pool"),
-    _r("GET", r"^/api/v1/pools$", "list_pools"),
-    _r("GET", r"^/api/v1/pools/(?P<pool_id>[^/]+)$", "get_pool"),
-    _r("PATCH", r"^/api/v1/pools/(?P<pool_id>[^/]+)$", "update_pool"),
-    _r("DELETE", r"^/api/v1/pools/(?P<pool_id>[^/]+)$", "delete_pool"),
-    _r(
-        "GET",
-        r"^/api/v1/pools/(?P<pool_id>[^/]+)/experiments$",
-        "list_pool_experiments",
-    ),
-    # experiments
-    _r("POST", r"^/api/v1/experiments$", "create_experiment"),
-    _r("GET", r"^/api/v1/experiments$", "list_experiments"),
-    _r("GET", r"^/api/v1/experiments/(?P<experiment_id>[^/]+)$", "get_experiment"),
-    _r("PATCH", r"^/api/v1/experiments/(?P<experiment_id>[^/]+)$", "update_experiment"),
-    _r(
-        "DELETE", r"^/api/v1/experiments/(?P<experiment_id>[^/]+)$", "delete_experiment"
-    ),
-    # gates
-    _r("POST", r"^/api/v1/gates/(?P<experiment_id>[^/]+)$", "create_gate_config"),
-    _r("GET", r"^/api/v1/gates/(?P<experiment_id>[^/]+)$", "get_gate_config"),
-    _r("PUT", r"^/api/v1/gates/(?P<experiment_id>[^/]+)$", "update_gate_config"),
-    _r("PATCH", r"^/api/v1/gates/(?P<experiment_id>[^/]+)$", "patch_gate_config"),
-    _r("DELETE", r"^/api/v1/gates/(?P<experiment_id>[^/]+)$", "delete_gate_config"),
-    # agent
-    _r("POST", r"^/api/v1/agent/select$", "select"),
-    _r("POST", r"^/api/v1/agent/feedback$", "feedback"),
-    # policies
-    _r("GET", r"^/api/v1/policies$", "list_policies"),
+    _r("POST", r"^/api/v1/select$", "loop_select"),
+    _r("POST", r"^/api/v1/outcome$", "loop_outcome"),
 )
 
 
-# Friendly names for the HTTP-only routes. Used when raising
-# NotImplementedError to point users at the right install/transport. These are
-# paths the proxy serves over HTTP that proxy.proto has no matching RPC for.
+# Friendly names for the HTTP-only routes, used when raising
+# NotImplementedError: paths the proxy serves over HTTP with no loop.proto RPC.
 _HTTP_ONLY: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"^/api/v1/runtime/"), "the runtime resource"),
-    (re.compile(r"^/api/v1/gates/[^/]+/evaluate$"), "gate.evaluate()"),
-    (re.compile(r"^/api/v1/experiments/[^/]+/reset$"), "experiment.reset()"),
+    (re.compile(r"^/api/v1/track$"), "track()"),
 )
 
 
 class GRPCRouteNotImplementedError(NotImplementedError):
-    """Raised when a resource calls a path that has no proxy.proto RPC."""
+    """Raised when a resource calls a path that has no loop.proto RPC."""
 
 
 def match(method: str, path: str) -> tuple[str, dict[str, str]]:
@@ -95,7 +63,7 @@ def match(method: str, path: str) -> tuple[str, dict[str, str]]:
     for pattern, name in _HTTP_ONLY:
         if pattern.match(path):
             raise GRPCRouteNotImplementedError(
-                f"{name} is HTTP-only; proxy.proto does not expose it. "
+                f"{name} is HTTP-only; loop.proto does not expose it. "
                 f"Construct Qbrix with transport='http' or install qbrix[http]."
             )
 

@@ -44,8 +44,8 @@ class TestQbrixAPIError:
         assert err.context == {"key": "val"}
 
     def test_str_format(self) -> None:
-        err = NotFoundError(404, "experiment not found")
-        assert str(err) == "[404] experiment not found"
+        err = NotFoundError(404, "loop not found")
+        assert str(err) == "[404] loop not found"
 
     def test_context_defaults_to_none(self) -> None:
         err = BadRequestError(400, "bad input")

@@ -66,7 +66,7 @@ class TestQbrixConfig:
         cfg = QbrixConfig(http2=True)
         assert cfg.http2 is True
 
-    def test_pool_limits(self) -> None:
+    def test_connection_limits(self) -> None:
         cfg = QbrixConfig(max_connections=50, max_keepalive_connections=10)
         assert cfg.max_connections == 50
         assert cfg.max_keepalive_connections == 10

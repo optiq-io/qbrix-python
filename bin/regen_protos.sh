@@ -6,8 +6,8 @@
 #   2. Sed import-rewrite pass runs on .pyi files too — the upstream script
 #      skips these, which leaves type stubs broken for vendored consumers.
 #
-# Only proxy.proto + common.proto are vendored. auth.proto, motor.proto, and
-# cortex.proto define internal service-to-service RPCs that SDK users never call.
+# Only loop.proto + common.proto are vendored. motor.proto and cortex.proto
+# define internal service-to-service RPCs that SDK users never call.
 #
 # Usage:
 #   bash bin/regen_protos.sh
@@ -21,7 +21,7 @@ PROTO_SRC_DIR="${QBRIX_PROTO_SRC:-$ROOT_DIR/../qbrix/proto}"
 OUT_DIR="$ROOT_DIR/qbrix/_transport/_grpc/_proto"
 OUT_NAMESPACE="qbrix._transport._grpc._proto"
 
-PROTO_FILES_TO_GEN=("common.proto" "proxy.proto")
+PROTO_FILES_TO_GEN=("common.proto" "loop.proto")
 
 # Pin grpcio-tools to keep protobuf 5.x-compatible stubs. grpcio-tools >=1.71.0
 # emits protobuf 7.x stubs which conflict with the grpc python ecosystem's
