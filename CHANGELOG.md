@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.4.0](https://github.com/optiq-io/qbrix-python/compare/v0.4.0-a3...v0.4.0) (2026-12-16)
+
+
+### ⚠ BREAKING CHANGES
+
+* needs a qbrix server at 0.3.0 or later. Pools, experiments, gates and policies are gone and loops replace them: client.pool, client.experiment, client.gate, client.policy, the module-level qbrix.pool, qbrix.experiment, qbrix.gate and qbrix.policy, their models and runtime.stream_size() are removed. Ask a loop with select(loop, context) and report with track or outcome.
+* the qbrix-mcp command and the qbrix[mcp] extra are removed. Remove qbrix-mcp from your MCP clients and connect them to your install's own MCP server at https://<your install>/mcp instead (https://qbrix.io/docs/mcp-server).
+
+### Features
+
+* loops only: remove pools, experiments, gates and policies ([fedba19](https://github.com/optiq-io/qbrix-python/commit/fedba19780e7a7ea5134ab02b52431610b6611bd))
+* stop shipping the qbrix-mcp command ([7ad9292](https://github.com/optiq-io/qbrix-python/commit/7ad929254a351c6f1b32c9b07a7413f5b99c4179))
+
+
+### Miscellaneous Chores
+
+* release 0.4.0 as a stable version from main ([2715884](https://github.com/optiq-io/qbrix-python/commit/27158848293fd6a049cb8c70cd698965df51c50d))
+
 ## [0.4.0-a3](https://github.com/optiq-io/qbrix-python/compare/v0.4.0-a2...v0.4.0-a3) (2026-11-24)
 
 
