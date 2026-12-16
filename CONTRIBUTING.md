@@ -58,8 +58,8 @@ uv run mypy qbrix/
 - Update type annotations for any new or changed public APIs
 - Don't break backward compatibility without discussion first
 - A bot labels each PR `needs-review` or `auto` from the paths it changes (see
-  [`.github/review-paths`](.github/review-paths)). Every PR from a fork needs a
-  maintainer's review.
+  [`.github/review-paths`](.github/review-paths)). A PR from a fork stays
+  unlabelled, and a maintainer reviews it.
 
 ## Reporting Bugs
 
