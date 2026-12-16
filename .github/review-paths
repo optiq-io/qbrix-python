@@ -1,0 +1,18 @@
+# paths whose changes a maintainer reviews before they merge. a pr touching any
+# of them is labelled `needs-review` and never merges on its own; every other pr
+# is labelled `auto`. read by bin/review-lane from the base branch, so a pr cannot
+# take its own paths off this list.
+#
+# one pattern per line, relative to the repo root. a trailing / matches
+# everything under that directory; otherwise * and ? are shell globs, and *
+# crosses directories.
+
+# the package: every line here ships to users
+qbrix/
+
+# how it builds, releases and publishes
+pyproject.toml
+uv.lock
+release-please-config.json
+.release-please-manifest.json
+.github/
