@@ -46,11 +46,11 @@ class TestMakeStatusError:
 
     def test_404_returns_not_found(self) -> None:
         client = SyncAPIClient(api_key="optiq_test", max_retries=0)
-        response = httpx.Response(404, json={"detail": "experiment not found"})
+        response = httpx.Response(404, json={"detail": "loop not found"})
         err = client._make_status_error(response)
         assert isinstance(err, NotFoundError)
         assert err.status_code == 404
-        assert err.detail == "experiment not found"
+        assert err.detail == "loop not found"
         client.close()
 
     def test_401_returns_authentication_error(self) -> None:
@@ -92,12 +92,12 @@ class TestMakeStatusError:
         response = httpx.Response(
             409,
             json={
-                "detail": "pool has experiments",
-                "context": {"experiments": ["exp-1"]},
+                "detail": "loop has a live decision",
+                "context": {"loops": ["loop-1"]},
             },
         )
         err = client._make_status_error(response)
-        assert err.context == {"experiments": ["exp-1"]}
+        assert err.context == {"loops": ["loop-1"]}
         client.close()
 
     def test_422_flattens_fastapis_validation_list(self) -> None:
@@ -110,7 +110,7 @@ class TestMakeStatusError:
                 "msg": "input should be less than or equal to 100",
                 "type": "less_than_equal",
             },
-            {"loc": ["body", "policy"], "msg": "field required", "type": "missing"},
+            {"loc": ["body", "loop"], "msg": "field required", "type": "missing"},
         ]
         response = httpx.Response(422, json={"detail": errors})
         err = client._make_status_error(response)
@@ -121,7 +121,7 @@ class TestMakeStatusError:
         assert "rollout_percentage: input should be less than or equal to 100" in (
             err.detail
         )
-        assert "policy: field required" in err.detail
+        assert "loop: field required" in err.detail
         # the raw list stays reachable for callers that want the structure
         assert err.context is not None
         assert err.context["errors"] == errors
@@ -200,7 +200,7 @@ class TestSyncAPIClient:
         client = SyncAPIClient(api_key="optiq_test", max_retries=0)
         mock_response = httpx.Response(200, json={"id": "p1", "name": "test"})
         with patch.object(client._client, "request", return_value=mock_response):
-            result = client.request("GET", "/api/v1/pools/p1")
+            result = client.request("GET", "/api/v1/runtime/redis/health")
         assert result == {"id": "p1", "name": "test"}
         client.close()
 
@@ -208,7 +208,7 @@ class TestSyncAPIClient:
         client = SyncAPIClient(api_key="optiq_test", max_retries=0)
         mock_response = httpx.Response(204)
         with patch.object(client._client, "request", return_value=mock_response):
-            result = client.request("DELETE", "/api/v1/pools/p1")
+            result = client.request("DELETE", "/api/v1/runtime/redis/health")
         assert result == {}
         client.close()
 
@@ -217,7 +217,7 @@ class TestSyncAPIClient:
         mock_response = httpx.Response(404, json={"detail": "not found"})
         with patch.object(client._client, "request", return_value=mock_response):
             with pytest.raises(NotFoundError):
-                client.request("GET", "/api/v1/pools/nope")
+                client.request("GET", "/api/v1/runtime/nope")
         client.close()
 
     def test_connect_error_wraps(self) -> None:
@@ -228,7 +228,7 @@ class TestSyncAPIClient:
             side_effect=httpx.ConnectError("connection refused"),
         ):
             with pytest.raises(QbrixConnectionError):
-                client.request("GET", "/api/v1/pools")
+                client.request("GET", "/api/v1/select")
         client.close()
 
     def test_timeout_wraps(self) -> None:
@@ -239,7 +239,7 @@ class TestSyncAPIClient:
             side_effect=httpx.ReadTimeout("read timed out"),
         ):
             with pytest.raises(QbrixTimeoutError):
-                client.request("GET", "/api/v1/pools")
+                client.request("GET", "/api/v1/select")
         client.close()
 
     def test_retry_on_503(self) -> None:
@@ -276,7 +276,7 @@ class TestSyncAPIClient:
             client._client, "request", return_value=mock_response
         ) as mock_req:
             with pytest.raises(Exception):
-                client.request("POST", "/api/v1/pools", body={})
+                client.request("POST", "/api/v1/select", body={})
             assert mock_req.call_count == 1
         client.close()
 
@@ -285,7 +285,7 @@ class TestSyncAPIClient:
         mock_response = httpx.Response(502, json={"detail": "bad gateway"})
         with patch.object(client._client, "request", return_value=mock_response):
             with pytest.raises(BadGatewayError):
-                client.request("GET", "/api/v1/pools")
+                client.request("GET", "/api/v1/select")
         client.close()
 
     def test_debug_logging_on_request(self, caplog: pytest.LogCaptureFixture) -> None:
@@ -293,9 +293,9 @@ class TestSyncAPIClient:
         mock_response = httpx.Response(200, json={"ok": True})
         with caplog.at_level(logging.DEBUG, logger="qbrix"):
             with patch.object(client._client, "request", return_value=mock_response):
-                client.request("GET", "/api/v1/pools")
+                client.request("GET", "/api/v1/select")
         assert any(
-            "GET" in r.message and "/api/v1/pools" in r.message for r in caplog.records
+            "GET" in r.message and "/api/v1/select" in r.message for r in caplog.records
         )
         client.close()
 
@@ -307,7 +307,7 @@ class TestAsyncAPIClient:
         client = AsyncAPIClient(api_key="optiq_test", max_retries=0)
         mock_response = httpx.Response(200, json={"id": "p1"})
         with patch.object(client._client, "request", return_value=mock_response):
-            result = await client.request("GET", "/api/v1/pools/p1")
+            result = await client.request("GET", "/api/v1/runtime/redis/health")
         assert result == {"id": "p1"}
         await client.close()
 
@@ -315,7 +315,7 @@ class TestAsyncAPIClient:
         client = AsyncAPIClient(api_key="optiq_test", max_retries=0)
         mock_response = httpx.Response(204)
         with patch.object(client._client, "request", return_value=mock_response):
-            result = await client.request("DELETE", "/api/v1/pools/p1")
+            result = await client.request("DELETE", "/api/v1/runtime/redis/health")
         assert result == {}
         await client.close()
 
@@ -324,7 +324,7 @@ class TestAsyncAPIClient:
         mock_response = httpx.Response(404, json={"detail": "not found"})
         with patch.object(client._client, "request", return_value=mock_response):
             with pytest.raises(NotFoundError):
-                await client.request("GET", "/api/v1/pools/nope")
+                await client.request("GET", "/api/v1/runtime/nope")
         await client.close()
 
     async def test_connect_error_wraps(self) -> None:
@@ -335,7 +335,7 @@ class TestAsyncAPIClient:
             side_effect=httpx.ConnectError("refused"),
         ):
             with pytest.raises(QbrixConnectionError):
-                await client.request("GET", "/api/v1/pools")
+                await client.request("GET", "/api/v1/select")
         await client.close()
 
     async def test_timeout_wraps(self) -> None:
@@ -346,7 +346,7 @@ class TestAsyncAPIClient:
             side_effect=httpx.ReadTimeout("timed out"),
         ):
             with pytest.raises(QbrixTimeoutError):
-                await client.request("GET", "/api/v1/pools")
+                await client.request("GET", "/api/v1/select")
         await client.close()
 
     async def test_retry_on_503(self) -> None:

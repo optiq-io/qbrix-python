@@ -4,7 +4,7 @@ Implements the same ``Transport`` interface (``get`` / ``post`` / ``put`` /
 ``patch`` / ``delete`` + low-level ``request``) as
 ``qbrix._transport._http.HTTPTransport``. Resources never see the wire
 difference — they hand off HTTP-shaped paths and the route table here maps
-them to ``ProxyService`` and ``LoopService`` RPCs.
+them to ``LoopService`` RPCs.
 
 Channel options and metadata mirror the upstream gRPC client patterns in
 ``/Users/eskinmi/Dev/qbrix/svc/proxy/src/proxysvc/client.py``.
@@ -28,7 +28,6 @@ from qbrix._transport._grpc._error import make_grpc_error
 from qbrix._transport._grpc._handlers import HANDLERS
 from qbrix._transport._grpc._handlers import Handler
 from qbrix._transport._grpc._proto import loop_pb2_grpc
-from qbrix._transport._grpc._proto import proxy_pb2_grpc
 from qbrix._transport._grpc._routes import match
 from qbrix._transport._http._client import BaseClient
 from qbrix._version import __version__
@@ -58,7 +57,6 @@ def _is_tls(base_url: str, use_tls: bool) -> bool:
 class _BaseGRPCTransport(BaseClient):
     """Shared init / config / metadata. Subclasses pick sync vs async channel."""
 
-    _stub: proxy_pb2_grpc.ProxyServiceStub
     _loop_stub: loop_pb2_grpc.LoopServiceStub
 
     def __init__(self, **kwargs: Any) -> None:
@@ -89,9 +87,6 @@ class _BaseGRPCTransport(BaseClient):
         if self._config.api_key:
             meta.append(("x-api-key", self._config.api_key))
         return meta
-
-    def _stub_for(self, service: str) -> Any:
-        return self._loop_stub if service == "loop" else self._stub
 
 
 def _dispatch_prepare(
@@ -128,19 +123,17 @@ class GRPCTransport(_BaseGRPCTransport, Transport):
             )
         else:
             self._channel = grpc.insecure_channel(self._target, options=options)
-        self._stub = proxy_pb2_grpc.ProxyServiceStub(self._channel)
         self._loop_stub = loop_pb2_grpc.LoopServiceStub(self._channel)
 
     def _call(
         self,
-        service: str,
         stub_attr: str,
         req: Any,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
     ) -> Any:
-        stub_method = getattr(self._stub_for(service), stub_attr)
+        stub_method = getattr(self._loop_stub, stub_attr)
         last_exc: QbrixAPIError | None = None
         effective_timeout = timeout if timeout is not None else self._config.timeout
         effective_max_retries = (
@@ -176,7 +169,6 @@ class GRPCTransport(_BaseGRPCTransport, Transport):
     ) -> _T | dict[str, Any]:
         req, handler, path_params = _dispatch_prepare(method, path, body, params)
         resp = self._call(
-            handler.service,
             handler.stub_attr,
             req,
             timeout=timeout,
@@ -290,19 +282,17 @@ class AsyncGRPCTransport(_BaseGRPCTransport, AsyncTransport):
             )
         else:
             self._channel = grpc.aio.insecure_channel(self._target, options=options)
-        self._stub = proxy_pb2_grpc.ProxyServiceStub(self._channel)
         self._loop_stub = loop_pb2_grpc.LoopServiceStub(self._channel)
 
     async def _call(
         self,
-        service: str,
         stub_attr: str,
         req: Any,
         *,
         timeout: float | None = None,
         max_retries: int | None = None,
     ) -> Any:
-        stub_method = getattr(self._stub_for(service), stub_attr)
+        stub_method = getattr(self._loop_stub, stub_attr)
         last_exc: QbrixAPIError | None = None
         effective_timeout = timeout if timeout is not None else self._config.timeout
         effective_max_retries = (
@@ -337,7 +327,6 @@ class AsyncGRPCTransport(_BaseGRPCTransport, AsyncTransport):
     ) -> _T | dict[str, Any]:
         req, handler, path_params = _dispatch_prepare(method, path, body, params)
         resp = await self._call(
-            handler.service,
             handler.stub_attr,
             req,
             timeout=timeout,

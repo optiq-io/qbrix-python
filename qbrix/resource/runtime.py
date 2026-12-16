@@ -3,7 +3,6 @@ from __future__ import annotations
 from qbrix.resource._base import AsyncAPIResource
 from qbrix.resource._base import SyncAPIResource
 from qbrix.model.runtime import ServiceHealth
-from qbrix.model.runtime import StreamSize
 
 
 class RuntimeResource(SyncAPIResource):
@@ -18,9 +17,6 @@ class RuntimeResource(SyncAPIResource):
     def cortex_health(self) -> ServiceHealth:
         return self._get("/api/v1/runtime/cortex/health", cast_to=ServiceHealth)
 
-    def stream_size(self) -> StreamSize:
-        return self._get("/api/v1/runtime/redis/stream/size", cast_to=StreamSize)
-
 
 class AsyncRuntimeResource(AsyncAPIResource):
     """asynchronous runtime health check operations."""
@@ -33,6 +29,3 @@ class AsyncRuntimeResource(AsyncAPIResource):
 
     async def cortex_health(self) -> ServiceHealth:
         return await self._get("/api/v1/runtime/cortex/health", cast_to=ServiceHealth)
-
-    async def stream_size(self) -> StreamSize:
-        return await self._get("/api/v1/runtime/redis/stream/size", cast_to=StreamSize)

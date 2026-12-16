@@ -1,14 +1,10 @@
 from __future__ import annotations
 
 from typing import Any
-from typing import Generic
-from typing import TypeVar
 
 from pydantic import BaseModel
 from pydantic import Field
 from pydantic import field_validator
-
-T = TypeVar("T")
 
 
 class Context(BaseModel):
@@ -33,13 +29,3 @@ class Context(BaseModel):
         if not unit.strip():
             raise ValueError("context.unit must not be blank")
         return unit
-
-
-class PaginatedResponse(BaseModel, Generic[T]):
-    items: list[T]
-    limit: int
-    offset: int
-
-    @property
-    def has_more(self) -> bool:
-        return len(self.items) >= self.limit

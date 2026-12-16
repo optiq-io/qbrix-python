@@ -6,28 +6,29 @@ from qbrix._client import AsyncQbrix
 from qbrix._client import Qbrix
 from qbrix.resource.decision import AsyncDecisionResource
 from qbrix.resource.decision import DecisionResource
-from qbrix.resource.experiment import AsyncExperimentResource
-from qbrix.resource.experiment import ExperimentResource
-from qbrix.resource.gate import AsyncGateResource
-from qbrix.resource.gate import GateResource
-from qbrix.resource.pool import AsyncPoolResource
-from qbrix.resource.pool import PoolResource
+from qbrix.resource.runtime import AsyncRuntimeResource
+from qbrix.resource.runtime import RuntimeResource
+
+_RETIRED = ("pool", "experiment", "gate", "policy", "agent")
 
 
 @pytest.mark.unit
 class TestQbrix:
+    def test_module_has_no_retired_proxies(self) -> None:
+        import qbrix
+
+        assert not any(hasattr(qbrix, name) for name in _RETIRED)
+
     def test_resource_types(self) -> None:
         client = Qbrix(api_key="optiq_test")
-        assert isinstance(client.pool, PoolResource)
-        assert isinstance(client.experiment, ExperimentResource)
-        assert isinstance(client.gate, GateResource)
+        assert isinstance(client.runtime, RuntimeResource)
         assert isinstance(client._decision, DecisionResource)
-        assert not hasattr(client, "agent")
+        assert not any(hasattr(client, name) for name in _RETIRED)
         client.close()
 
     def test_cached_property_returns_same_instance(self) -> None:
         client = Qbrix(api_key="optiq_test")
-        assert client.pool is client.pool
+        assert client.runtime is client.runtime
         assert client._decision is client._decision
         client.close()
 
@@ -64,11 +65,9 @@ class TestQbrix:
 class TestAsyncQbrix:
     def test_resource_types(self) -> None:
         client = AsyncQbrix(api_key="optiq_test")
-        assert isinstance(client.pool, AsyncPoolResource)
-        assert isinstance(client.experiment, AsyncExperimentResource)
-        assert isinstance(client.gate, AsyncGateResource)
+        assert isinstance(client.runtime, AsyncRuntimeResource)
         assert isinstance(client._decision, AsyncDecisionResource)
-        assert not hasattr(client, "agent")
+        assert not any(hasattr(client, name) for name in _RETIRED)
 
     def test_config_passthrough(self) -> None:
         client = AsyncQbrix(

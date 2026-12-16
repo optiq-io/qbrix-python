@@ -1,6 +1,6 @@
 """Quickstart: ask a loop for a decision, render it, report what happened.
 
-Needs a qbrix server with next switched on and a loop to ask, e.g. one an
+Needs a qbrix server at 0.3.0 or later and a loop to ask, e.g. one an
 agent created over MCP with options whose config carries a "headline".
 
 Run:

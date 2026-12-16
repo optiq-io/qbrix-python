@@ -1,4 +1,4 @@
-"""Live smoke for the request path against a server with next switched on.
+"""Live smoke for the request path against a qbrix server at 0.3.0 or later.
 
 Creates a metric and a draft loop over raw HTTP, then runs select and outcome
 through every client the SDK has: HTTP and gRPC, sync and async. Each must

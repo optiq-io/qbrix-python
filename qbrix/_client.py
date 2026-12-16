@@ -18,14 +18,6 @@ from qbrix.model.decision import Tracked
 from qbrix.model.decision import TrackResult
 from qbrix.resource.decision import AsyncDecisionResource
 from qbrix.resource.decision import DecisionResource
-from qbrix.resource.experiment import AsyncExperimentResource
-from qbrix.resource.experiment import ExperimentResource
-from qbrix.resource.gate import AsyncGateResource
-from qbrix.resource.gate import GateResource
-from qbrix.resource.policy import AsyncPolicyResource
-from qbrix.resource.policy import PolicyResource
-from qbrix.resource.pool import AsyncPoolResource
-from qbrix.resource.pool import PoolResource
 from qbrix.resource.runtime import AsyncRuntimeResource
 from qbrix.resource.runtime import RuntimeResource
 
@@ -181,18 +173,6 @@ class Qbrix:
         self.close()
 
     @cached_property
-    def pool(self) -> PoolResource:
-        return PoolResource(self)
-
-    @cached_property
-    def experiment(self) -> ExperimentResource:
-        return ExperimentResource(self)
-
-    @cached_property
-    def gate(self) -> GateResource:
-        return GateResource(self)
-
-    @cached_property
     def _decision(self) -> DecisionResource:
         return DecisionResource(self)
 
@@ -256,10 +236,6 @@ class Qbrix:
         return self._decision.track_many(
             events, timeout=timeout, max_retries=max_retries
         )
-
-    @cached_property
-    def policy(self) -> PolicyResource:
-        return PolicyResource(self)
 
     @cached_property
     def runtime(self) -> RuntimeResource:
@@ -330,18 +306,6 @@ class AsyncQbrix:
         await self.close()
 
     @cached_property
-    def pool(self) -> AsyncPoolResource:
-        return AsyncPoolResource(self)
-
-    @cached_property
-    def experiment(self) -> AsyncExperimentResource:
-        return AsyncExperimentResource(self)
-
-    @cached_property
-    def gate(self) -> AsyncGateResource:
-        return AsyncGateResource(self)
-
-    @cached_property
     def _decision(self) -> AsyncDecisionResource:
         return AsyncDecisionResource(self)
 
@@ -405,10 +369,6 @@ class AsyncQbrix:
         return await self._decision.track_many(
             events, timeout=timeout, max_retries=max_retries
         )
-
-    @cached_property
-    def policy(self) -> AsyncPolicyResource:
-        return AsyncPolicyResource(self)
 
     @cached_property
     def runtime(self) -> AsyncRuntimeResource:
