@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="./asset/logo/bb_logo.svg" alt="Qbrix" width="280">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/optiq-io/qbrix/main/asset/logo/svg/lockup-dark.svg">
+    <img src="https://raw.githubusercontent.com/optiq-io/qbrix/main/asset/logo/svg/lockup.svg" alt="qbrix" width="240">
+  </picture>
 </p>
 
 <p align="center">
