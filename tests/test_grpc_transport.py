@@ -10,6 +10,8 @@ pytest.importorskip("grpc", reason="install qbrix[grpc] to run gRPC tests")
 
 import grpc
 
+from qbrix._transport._grpc import GRPCTransport
+from qbrix._transport._grpc._client import _is_tls
 from qbrix._transport._grpc._proto import loop_pb2
 from qbrix.model.decision import Decision
 from qbrix.model.decision import Option
@@ -267,3 +269,38 @@ class TestRetryLogic:
         with pytest.raises(NotFoundError):
             DecisionResource(client).outcome("tok", 1)
         assert client._loop_stub.Outcome.call_count == 1
+
+
+@pytest.mark.parametrize(
+    "base_url, use_tls, expected",
+    [
+        ("qbrix.io:443", None, True),
+        ("10.0.0.5:50050", None, True),
+        ("localhost:50050", None, False),
+        ("127.0.0.1:50050", None, False),
+        ("[::1]:50050", None, False),
+        ("grpc://proxy:50050", None, False),
+        ("http://proxy:50050", None, False),
+        ("grpcs://localhost:50050", None, True),
+        ("proxy:50050", False, False),
+        ("grpc://proxy:50050", True, True),
+    ],
+)
+def test_tls_is_the_default_for_another_host(base_url, use_tls, expected):
+    assert _is_tls(base_url, use_tls) is expected
+
+
+@pytest.mark.parametrize(
+    "base_url, warns",
+    [
+        ("grpc://proxy:50050", True),
+        ("grpc://localhost:50050", False),
+        ("grpcs://proxy:50050", False),
+    ],
+)
+def test_a_key_sent_in_the_clear_to_another_host_is_warned_about(
+    base_url, warns, caplog
+):
+    GRPCTransport(base_url=base_url, api_key="optiq_test").close()
+
+    assert ("without tls" in caplog.text) is warns

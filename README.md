@@ -150,6 +150,8 @@ client = Qbrix(transport="grpc", base_url="grpc://localhost:50050")
 
 When `transport` is omitted it's resolved in this order: the `transport=` kwarg → the `QBRIX_TRANSPORT` env var → the `base_url` scheme (`grpc://` / `grpcs://` → gRPC) → HTTP.
 
+Over gRPC the channel uses TLS unless the URL says `grpc://` or the host is your own machine, so your API key isn't sent in the clear by accident. Use `grpc://` for a plaintext endpoint inside a private network; the SDK logs a warning when a key travels that way to another host.
+
 gRPC needs a directly-reachable proxy gRPC endpoint. An install served over HTTPS behind a gateway or CDN usually does **not** expose gRPC — use `transport="http"` for it. Reach for gRPC against a local proxy (`grpc://localhost:50050`) or a service deployed alongside the proxy.
 
 The gRPC transport covers `select` and `outcome`. `track`, `track_many` and the `runtime` resource are HTTP-only (the proxy doesn't expose them over gRPC) — calling them on a gRPC client raises `NotImplementedError`. Install `qbrix[all]` and use `transport="http"` if you need it.
@@ -177,7 +179,7 @@ client = Qbrix()  # picks up env vars automatically
 | `QBRIX_TIMEOUT` | `5.0` | Request timeout / gRPC deadline (seconds) |
 | `QBRIX_MAX_RETRIES` | `0` | Retry count on transient failures (429/5xx, gRPC `UNAVAILABLE`) |
 
-gRPC-only knobs: `QBRIX_GRPC_KEEPALIVE_TIME_MS` (`30000`), `QBRIX_GRPC_KEEPALIVE_TIMEOUT_MS` (`10000`), `QBRIX_GRPC_USE_TLS` (`false`).
+gRPC-only knobs: `QBRIX_GRPC_KEEPALIVE_TIME_MS` (`30000`), `QBRIX_GRPC_KEEPALIVE_TIMEOUT_MS` (`10000`), `QBRIX_GRPC_USE_TLS` (unset).
 
 ## Errors
 
