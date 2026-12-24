@@ -13,10 +13,12 @@ Channel options and metadata mirror the upstream gRPC client patterns in
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import logging
 import time
 from typing import Any
 from typing import TypeVar
+from urllib.parse import urlsplit
 
 import grpc
 from pydantic import BaseModel
@@ -50,8 +52,22 @@ def _parse_target(base_url: str) -> str:
     return target.rstrip("/")
 
 
-def _is_tls(base_url: str, use_tls: bool) -> bool:
-    return use_tls or base_url.startswith(("grpcs://", "https://"))
+def _is_loopback(target: str) -> bool:
+    host = urlsplit(f"//{target}").hostname or target
+    if host == "localhost" or host.endswith(".localhost"):
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def _is_tls(base_url: str, use_tls: bool | None) -> bool:
+    if use_tls or base_url.startswith(("grpcs://", "https://")):
+        return True
+    if use_tls is False or base_url.startswith(("grpc://", "http://")):
+        return False
+    return not _is_loopback(_parse_target(base_url))
 
 
 class _BaseGRPCTransport(BaseClient):
@@ -63,6 +79,15 @@ class _BaseGRPCTransport(BaseClient):
         super().__init__(**kwargs)
         self._target = _parse_target(self._config.base_url)
         self._use_tls = _is_tls(self._config.base_url, self._config.grpc_use_tls)
+        if (
+            self._config.api_key
+            and not self._use_tls
+            and not _is_loopback(self._target)
+        ):
+            _log.warning(
+                "sending the api key to %s without tls; anyone on the path can read it",
+                self._target,
+            )
 
     def _channel_options(self) -> list[tuple[str, Any]]:
         return [

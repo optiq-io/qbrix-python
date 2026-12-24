@@ -80,7 +80,7 @@ All models are Pydantic v2 `BaseModel` subclasses. Request models (e.g., `Contex
 
 ### Config (`_config.py`)
 
-`QbrixConfig` extends `pydantic-settings.BaseSettings` with `env_prefix="QBRIX_"`. Resolution order: constructor kwargs → env vars (`QBRIX_API_KEY`, `QBRIX_BASE_URL`, etc.) → defaults. The `BaseClient.__init__` filters out `None` kwargs before passing to `QbrixConfig` so that env vars aren't shadowed by explicit `None`. HTTP-specific fields: `http2`, `max_connections`, `max_keepalive_connections`. gRPC-specific fields: `grpc_keepalive_time_ms`, `grpc_keepalive_timeout_ms`, `grpc_use_tls` (default `False`).
+`QbrixConfig` extends `pydantic-settings.BaseSettings` with `env_prefix="QBRIX_"`. Resolution order: constructor kwargs → env vars (`QBRIX_API_KEY`, `QBRIX_BASE_URL`, etc.) → defaults. The `BaseClient.__init__` filters out `None` kwargs before passing to `QbrixConfig` so that env vars aren't shadowed by explicit `None`. HTTP-specific fields: `http2`, `max_connections`, `max_keepalive_connections`. gRPC-specific fields: `grpc_keepalive_time_ms`, `grpc_keepalive_timeout_ms`, `grpc_use_tls` (unset: TLS except for loopback hosts and `http://` / `grpc://` URLs).
 
 ### Error Handling (`exception.py`)
 

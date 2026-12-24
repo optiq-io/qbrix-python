@@ -28,7 +28,8 @@ class QbrixConfig(BaseSettings):
     grpc_keepalive_timeout_ms: int = 10_000
     grpc_http2_max_pings_without_data: int = 0
     grpc_keepalive_permit_without_calls: bool = True
-    grpc_use_tls: bool = False
+    # unset: tls, except for a loopback host or an http:// or grpc:// url
+    grpc_use_tls: bool | None = None
 
     @field_validator("timeout")
     @classmethod
