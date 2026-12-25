@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.1](https://github.com/optiq-io/qbrix-python/compare/v0.5.0...v0.5.1) (2026-12-25)
+
+
+### Documentation
+
+* add the writing rules for agents ([#59](https://github.com/optiq-io/qbrix-python/issues/59)) ([ce2d0fb](https://github.com/optiq-io/qbrix-python/commit/ce2d0fb00b32ed875ee6d4163bff885ce470e673))
+* say who does what in the readme ([#61](https://github.com/optiq-io/qbrix-python/issues/61)) ([129b21f](https://github.com/optiq-io/qbrix-python/commit/129b21fec543770849ab602a0e7b46ff9bd2bc6f))
+
 ## [0.5.0](https://github.com/optiq-io/qbrix-python/compare/v0.4.0...v0.5.0) (2026-12-25)
 
 
