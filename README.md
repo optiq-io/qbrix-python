@@ -84,7 +84,7 @@ for result in results:
         retry_later(result.id, result.error)
 ```
 
-`track_many` takes `TrackEvent`s or dicts, sends them in requests of up to 500, and returns one `TrackResult(id, at, credited, error)` per event, in order (`None` for an event with neither decisions nor a unit, which isn't sent). One refused event never refuses the rest: its `error` is the exception `track` would raise. A request that fails as a whole, for example because qbrix can't be reached, puts that error on each of its events and the next request is still sent. Every result carries the `id` that was sent, so resending a failed event with it counts once. See [`examples/backend_job.py`](examples/backend_job.py).
+`track_many` takes `TrackEvent`s or dicts, sends them in requests of up to 500, and returns one `TrackResult(id, at, credited, error)` per event, in order (`None` for an event with neither decisions nor a unit, which isn't sent). One refused event never refuses the rest: its `error` is the exception `track` would raise. A request that fails as a whole, for example because qbrix can't be reached, puts that error on each of its events and the SDK still sends the next request. Every result carries the `id` the SDK sent, so resending a failed event with it counts once. See [`examples/backend_job.py`](examples/backend_job.py).
 
 ## When qbrix can't be reached
 
@@ -196,10 +196,10 @@ except BadRequestError as e:
 
 0.4 speaks to loops, on a qbrix server at 0.3.0 or later. Pools, experiments, gates and policies are gone from qbrix, and from the SDK with them:
 
-- `client.pool`, `client.experiment`, `client.gate`, `client.policy` and the module-level `qbrix.pool`, `qbrix.experiment`, `qbrix.gate` and `qbrix.policy` are removed, with their models (`Pool`, `Experiment`, `GateConfig`, `Policy`, …). Create and change loops in the console or through your install's MCP server.
-- `client.agent.select` and `client.agent.feedback` are removed: use `select(loop, context)`, then `track` or `outcome`.
-- `client.runtime.stream_size()` is removed; the health checks stay.
-- The `qbrix-mcp` command and the `qbrix[mcp]` extra are removed. Remove `qbrix-mcp` from your MCP clients and connect them to your install's own MCP server at `https://<your install>/mcp` instead: see [MCP server](https://qbrix.io/docs/mcp-server).
+- This version removes `client.pool`, `client.experiment`, `client.gate`, `client.policy` and the module-level `qbrix.pool`, `qbrix.experiment`, `qbrix.gate` and `qbrix.policy`, with their models (`Pool`, `Experiment`, `GateConfig`, `Policy`, …). Create and change loops in the console or through your install's MCP server.
+- `client.agent.select` and `client.agent.feedback` no longer exist: use `select(loop, context)`, then `track` or `outcome`.
+- `client.runtime.stream_size()` no longer exists; the health checks stay.
+- The `qbrix-mcp` command and the `qbrix[mcp]` extra no longer exist. Remove `qbrix-mcp` from your MCP clients and connect them to your install's own MCP server at `https://<your install>/mcp` instead: see [MCP server](https://qbrix.io/docs/mcp-server).
 
 ## License
 
