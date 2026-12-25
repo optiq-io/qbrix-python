@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.5.0](https://github.com/optiq-io/qbrix-python/compare/v0.4.0...v0.5.0) (2026-12-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* **grpc:** a plaintext grpc endpoint on another host needs a grpc:// url.
+
+### Bug Fixes
+
+* **grpc:** use tls for remote hosts unless the url says plaintext ([#56](https://github.com/optiq-io/qbrix-python/issues/56)) ([d2b94ca](https://github.com/optiq-io/qbrix-python/commit/d2b94caefb33560a3818b5741c8b9b72418d57ff))
+
+
+### Documentation
+
+* show the logo on a dawn banner that reads on light and dark themes ([#54](https://github.com/optiq-io/qbrix-python/issues/54)) ([390e8f0](https://github.com/optiq-io/qbrix-python/commit/390e8f08b827872fb197926667767089535ff084))
+* show the qbrix lockup at the top of the readme ([#52](https://github.com/optiq-io/qbrix-python/issues/52)) ([3c4d979](https://github.com/optiq-io/qbrix-python/commit/3c4d979312f70d16cabd7d077e6cd86b02163f69))
+
 ## [0.4.0](https://github.com/optiq-io/qbrix-python/compare/v0.4.0-a3...v0.4.0) (2026-12-16)
 
 
